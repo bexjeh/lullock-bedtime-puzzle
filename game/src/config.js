@@ -1,0 +1,24 @@
+// Lullock's constants: one slow rotating puzzle, three lights to bring home,
+// then a short breathing cue. Everything here is gentle by construction —
+// the ring never turns fast, the scene never jumps, nothing is timed or scored.
+export const STEP = 1 / 60;
+export const RING_SLOTS = 8;
+export const MOTE_COUNT = 3;
+// The ring's fastest turn, degrees per second: a full turn takes 24 s at least.
+export const MAX_TURN_DEG_PER_SEC = 15;
+// How close a mote must be to the cradle (degrees) to settle, and how still
+// the ring must be (degrees per second) when it does.
+export const CAPTURE_ARC_DEG = 10;
+export const SETTLE_STILL_DEG_PER_SEC = 2;
+// Breathing cue: slow breaths in and out, three of them, then good night.
+export const BREATH_IN_SEC = 4;
+export const BREATH_HOLD_SEC = 1;
+export const BREATH_OUT_SEC = 6;
+export const BREATH_CYCLES = 3;
+// The sky deepens from dusk indigo to near-black night as lights settle.
+export const SKY_START = [43, 48, 88];
+export const SKY_END = [9, 11, 25];
+export const MOON = '#f2d8a0';
+export const CRADLE = '#e8c97e';
+export const MOTE_COLORS = ['#ffd9a8', '#cfe3ff', '#ffd6e8'];
+export const DEFAULT_SEED = 7;
