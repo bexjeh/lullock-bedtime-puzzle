@@ -1,15 +1,19 @@
 // The painting: a dusk sky, a warm moon, one slow ring of light. The scene
 // deepens as lights settle, but the moon and the lights themselves stay
-// luminous, so the page is always readable in the dark.
+// luminous, so the page is always readable in the dark. A player who asks
+// the system for reduced motion gets a still night: no twinkle, no pulse.
 import { CRADLE, CRADLE_GLOW_ARC_DEG, MOON, MOTE_COLORS, RING_SLOTS, SKY_END, SKY_START } from './config.js';
 import { dimProgress } from './state.js';
-import { breathFullness, breathWords, breathsDone } from './breath.js';
-import { CRADLE_ANGLE_DEG, distanceToCradleDeg, moteWorldAngleDeg } from './puzzle.js';
+import { breathFullness, breathOverallProgress, breathWords, breathsDone } from './breath.js';
+import { CRADLE_ANGLE_DEG, distanceToCradleDeg, moteWorldAngleDeg, settleGlow } from './puzzle.js';
 
 export const SCREEN_TITLE = 'title';
 export const SCREEN_PLAY = 'play';
 export const SCREEN_BREATH = 'breath';
 export const SCREEN_END = 'end';
+
+const REDUCED_MOTION =
+  typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function lerp(a, b, t) {
   return a + (b - a) * t;
@@ -40,7 +44,7 @@ export function createRenderer(canvas) {
 
   function drawStars(state, w, h, dim) {
     for (const star of state.stars) {
-      const twinkle = 0.55 + 0.45 * Math.sin(state.timeSec * star.twinkle + star.phase);
+      const twinkle = REDUCED_MOTION ? 1 : 0.55 + 0.45 * Math.sin(state.timeSec * star.twinkle + star.phase);
       const alpha = Math.max(0.25, (1 - dim * 0.45)) * twinkle;
       ctx.globalAlpha = alpha;
       ctx.fillStyle = '#e8ecff';
@@ -133,15 +137,17 @@ export function createRenderer(canvas) {
     ctx.beginPath();
     ctx.arc(cradleX, cradleY, 13, Math.PI * 0.15, Math.PI * 0.85);
     ctx.stroke();
-    // The lights, riding the ring.
+    // The lights, riding the ring. A light that has just come home keeps a
+    // soft shimmer for a couple of seconds, so each homecoming is seen.
     state.motes.forEach((mote, index) => {
       const worldAngle = moteWorldAngleDeg(state, mote);
       const a = degToRad(worldAngle);
       const x = cx + Math.cos(a) * radius;
       const y = cy + Math.sin(a) * radius;
       const isNext = !mote.settled && state.motes.findIndex((m) => !m.settled) === index;
-      const pulse = isNext ? 0.75 + 0.25 * Math.sin(state.timeSec * 1.4) : 1;
-      const glowR = 22 * pulse;
+      const pulse = REDUCED_MOTION || !isNext ? 1 : 0.75 + 0.25 * Math.sin(state.timeSec * 1.4);
+      const shimmer = settleGlow(state, mote);
+      const glowR = 22 * pulse * (1 + shimmer * 0.6);
       const glow = ctx.createRadialGradient(x, y, 2, x, y, glowR);
       glow.addColorStop(0, MOTE_COLORS[index % MOTE_COLORS.length]);
       glow.addColorStop(1, 'rgba(255, 217, 168, 0)');
@@ -238,6 +244,16 @@ export function createRenderer(canvas) {
         ctx.beginPath();
         ctx.arc(w / 2, h * 0.46, r, 0, Math.PI * 2);
         ctx.stroke();
+        // A faint ring tracing the whole cue, so the three breaths feel
+        // like one slow passage rather than three separate circles.
+        const progress = breathOverallProgress(state.breath);
+        if (progress > 0 && progress < 1) {
+          ctx.strokeStyle = 'rgba(207, 227, 255, 0.35)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(w / 2, h * 0.46, r + 10, -Math.PI / 2, -Math.PI / 2 + progress * Math.PI * 2);
+          ctx.stroke();
+        }
         drawText(breathWords(state.breath), w / 2, h * 0.46, 26, 0.92, true);
         drawBreathDots(state, w, h);
         drawHint('slow breaths, in and out', w / 2, h * 0.78, 0.6);

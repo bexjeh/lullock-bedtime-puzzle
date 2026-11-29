@@ -4,6 +4,10 @@
 export const STEP = 1 / 60;
 export const RING_SLOTS = 8;
 export const MOTE_COUNT = 3;
+// The lights' resting angles and the night's stars are laid out from here,
+// so the whole night is tuned in one place.
+export const MOTE_BASE_ANGLES = [100, 215, 330];
+export const STAR_COUNT = 80;
 // The ring's fastest turn, degrees per second: a full turn takes 24 s at least.
 export const MAX_TURN_DEG_PER_SEC = 15;
 // How close a light must be to the cradle (degrees) to settle, and how still

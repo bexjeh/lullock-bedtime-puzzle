@@ -39,6 +39,11 @@ const MIME: Record<string, string> = {
 
 createServer((request, response) => {
   const url = new URL(request.url ?? '/', 'http://localhost');
+  // A static file server only reads: anything else is refused, plainly.
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    response.writeHead(405, { 'allow': 'GET, HEAD' }).end('method not allowed');
+    return;
+  }
   let pathname: string;
   try {
     pathname = decodeURIComponent(url.pathname);

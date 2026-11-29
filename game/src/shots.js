@@ -1,4 +1,4 @@
-// The screenshot scenes behind ?shot=start|dim|breath. Each one plays the
+// The screenshot scenes behind ?shot=start|dim|breath|end. Each one plays the
 // real session forward from a fresh night for a fixed number of steps,
 // steered by a simple autopilot (turn the ring toward the next light, then
 // hold still so it settles), so the frame is what a short session really
@@ -6,12 +6,13 @@
 import { MAX_TURN_DEG_PER_SEC, STEP } from './config.js';
 import { createBreath, stepBreath } from './breath.js';
 import { CRADLE_ANGLE_DEG, angleGapDeg, distanceToCradleDeg, stepPuzzle } from './puzzle.js';
-import { SCREEN_BREATH, SCREEN_PLAY, SCREEN_TITLE } from './render.js';
+import { SCREEN_BREATH, SCREEN_END, SCREEN_PLAY, SCREEN_TITLE } from './render.js';
 import { nextMote, resetState } from './state.js';
 
 const START_SECONDS = 3;
 const DIM_SECONDS = 240;
 const BREATH_SECONDS = 3.5;
+const END_SECONDS = 60;
 
 /** Turn the ring toward the next light until it settles; returns true when it did. */
 function steerTowardLight(state, dt) {
@@ -28,13 +29,13 @@ function steerTowardLight(state, dt) {
 }
 
 /**
- * Set the session to the named scene (start, dim or breath; any other name
- * is start) and return the screen to draw over it.
+ * Set the session to the named scene (start, dim, breath or end; any other
+ * name is start) and return the screen to draw over it.
  */
 export function stageShot(name, state) {
   resetState(state);
   state.phase = 'play';
-  if (name !== 'dim' && name !== 'breath') {
+  if (name !== 'dim' && name !== 'breath' && name !== 'end') {
     for (let i = 0; i < START_SECONDS / STEP; i += 1) {
       state.timeSec += STEP;
       stepPuzzle(state, STEP);
@@ -42,7 +43,9 @@ export function stageShot(name, state) {
     state.phase = 'title';
     return { screen: SCREEN_TITLE };
   }
-  const settleTarget = name === 'breath' ? 3 : 2;
+  // Breath and good night need all three lights home; the dim scene stops
+  // at two, so the third is still riding toward the cradle in its frame.
+  const settleTarget = name === 'dim' ? 2 : 3;
   let settled = 0;
   for (let i = 0; i < DIM_SECONDS / STEP && settled < settleTarget; i += 1) {
     state.timeSec += STEP;
@@ -57,6 +60,17 @@ export function stageShot(name, state) {
       stepBreath(state.breath, STEP);
     }
     return { screen: SCREEN_BREATH };
+  }
+  if (name === 'end') {
+    // Good night: all three lights home, the breathing cue run to its end.
+    state.phase = 'breath';
+    state.breath = createBreath();
+    for (let i = 0; i < END_SECONDS / STEP; i += 1) {
+      state.timeSec += STEP;
+      if (stepBreath(state.breath, STEP) === 'done') break;
+    }
+    state.phase = 'end';
+    return { screen: SCREEN_END };
   }
   // Dim scene: two lights home, the third riding toward the cradle — steered
   // only to 30 degrees short of it, so it never settles in this frame.

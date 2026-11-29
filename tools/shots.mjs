@@ -3,6 +3,8 @@
 //   node tools/shots.mjs --shots   take the screenshots listed in shots.json
 //   node tools/shots.mjs --play    play the real game end to end and report
 // Screenshots are 1280x800 JPEGs (long side 1280, short side 800, under 256 KiB).
+// A capture over the 256 KiB cap fails loudly here, so a bad shot never
+// reaches the dossier.
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -12,6 +14,7 @@ const CHROME = '/opt/meta-chromium/chrome';
 const PORT = 9333;
 const GAME_PORT = 8901;
 const REPO = new URL('..', import.meta.url).pathname;
+const SHOT_MAX_BYTES = 262144;
 
 // This Chromium build refuses to start without a Hatch WebGL domain policy:
 // a file plus its SHA-256. A local game needs no WebGL origins, so the
@@ -144,6 +147,9 @@ async function main() {
         await waitFor('window.__shotReady === true', 20, `${shot.name} ready`);
         const snap = await s.send('Page.captureScreenshot', { format: 'jpeg', quality: 80 });
         const buf = Buffer.from(snap.data, 'base64');
+        if (buf.length > SHOT_MAX_BYTES) {
+          throw new Error(`${shot.name} is ${buf.length} bytes, over the 256 KiB cap — retake it darker or simpler`);
+        }
         writeFileSync(`${REPO}screenshots/${shot.name}`, buf);
         console.log(`${shot.name}: ${buf.length} bytes`);
       }

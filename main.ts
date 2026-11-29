@@ -22,6 +22,10 @@ const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 if (!existsSync(join(here, 'game', 'index.html'))) {
   console.error('main.ts: game/index.html is missing — nothing to hand in');
   process.exitCode = 1;
+} else if (!existsSync(join(here, 'screenshots')) || readdirSync(join(here, 'screenshots')).filter((n) => !n.startsWith('.')).length === 0) {
+  // A game with no screenshots is not an entry the judge can see: say so now.
+  console.error('main.ts: screenshots/ holds no image — nothing to hand in');
+  process.exitCode = 1;
 } else {
   mkdirSync(out, { recursive: true });
   cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
@@ -73,7 +77,7 @@ if (!existsSync(join(here, 'game', 'index.html'))) {
         .map((e) => e.name)
         .sort();
       if (shots.length === 0) found.push('dossier: screenshots/ holds no image');
-      if (shots.length > Math.min(4, DOSSIER_MAX_IMAGES)) found.push(`dossier cap: screenshots/ has ${shots.length} files (max 4)`);
+      if (shots.length > Math.min(4, DOSSIER_MAX_IMAGES)) found.push(`dossier cap: screenshots/${shots.length} files (max 4)`);
       for (const name of shots) {
         const full = join(shotsDir, name);
         if (!/^[A-Za-z0-9_][A-Za-z0-9._-]{0,127}$/.test(name)) found.push(`dossier: screenshots/${name}: bad name`);

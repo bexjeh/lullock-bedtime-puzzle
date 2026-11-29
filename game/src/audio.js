@@ -36,6 +36,16 @@ export function createAudio() {
       const filter = audio.ctx.createBiquadFilter();
       filter.type = 'lowpass';
       filter.frequency.value = 420;
+      // A very slow swell on the filter, so the pad itself breathes almost
+      // imperceptibly underneath the session — one rise and fall per 20 s.
+      const lfo = audio.ctx.createOscillator();
+      lfo.type = 'sine';
+      lfo.frequency.value = 0.05;
+      const lfoGain = audio.ctx.createGain();
+      lfoGain.gain.value = 60;
+      lfo.connect(lfoGain);
+      lfoGain.connect(filter.frequency);
+      lfo.start();
       // A warm low chord: root, fifth, and the octave above the root, soft.
       const oscA = audio.ctx.createOscillator();
       oscA.type = 'sine';
@@ -57,7 +67,7 @@ export function createAudio() {
       oscA.start();
       oscB.start();
       oscC.start();
-      audio.padNodes = { padGain };
+      audio.padNodes = { padGain, lfo };
       fadeTo(0.5);
     } catch {
       // Silence is a valid lullaby: the game plays on without sound.

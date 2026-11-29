@@ -13,5 +13,13 @@ export function createRandom(seed) {
     range(min, max) {
       return min + this.next() * (max - min);
     },
+    /** A whole number from min to max, both included. */
+    int(min, max) {
+      return Math.floor(this.range(min, max + 1));
+    },
+    /** One item from the list, picked by the same stream. */
+    choice(list) {
+      return list[Math.floor(this.next() * list.length)];
+    },
   };
 }

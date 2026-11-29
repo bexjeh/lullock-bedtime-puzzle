@@ -1,9 +1,10 @@
 // Boot and the one loop: input is read every frame, the session advances in
 // fixed 1/60 s steps, and the renderer paints what is there. The session
 // moves through title, play, breathing cue and good night — never hurried,
-// never scored.
+// never scored. The tab title follows the phase, quietly, so a player
+// glancing at their tabs sees where the night is.
 //
-// ?seed=N fixes the night's layout. ?shot=start|dim|breath (with &seed=N)
+// ?seed=N fixes the night's layout. ?shot=start|dim|breath|end (with &seed=N)
 // stages that scene instead of running the loop, paints it twice and sets
 // window.__shotReady for a screenshot.
 import { DEFAULT_SEED, MAX_TURN_DEG_PER_SEC, STEP } from './config.js';
@@ -28,6 +29,8 @@ const status = document.getElementById('status');
 const state = createState(seed);
 const renderer = createRenderer(canvas);
 const audio = createAudio();
+
+const TITLE_BASE = 'Lullock — a slow puzzle for falling asleep';
 
 function runShot(name) {
   const scene = stageShot(name, state);
@@ -57,6 +60,7 @@ function runGame() {
     resetState(state);
     state.phase = 'play';
     screen = SCREEN_PLAY;
+    document.title = `${TITLE_BASE} — playing`;
     audio.begin();
     audio.fadeTo(1 - dimProgress(state) * 0.7);
     announce('Playing. Bring each light to the cradle at the top.');
@@ -67,12 +71,14 @@ function runGame() {
     state.breath = createBreath();
     lastBreathPart = 'in';
     screen = SCREEN_BREATH;
+    document.title = `${TITLE_BASE} — breathe`;
     announce('All three lights are home. Breathe in, slowly.');
   }
 
   function endSession() {
     state.phase = 'end';
     screen = SCREEN_END;
+    document.title = `${TITLE_BASE} — good night`;
     audio.fadeTo(0.25);
     announce('Good night.');
   }

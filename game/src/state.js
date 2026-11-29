@@ -1,22 +1,21 @@
 // The session's state: one ring, three lights, a night that deepens.
 // Phases: title -> play -> breath -> end. There is no score, no timer and no
 // fail state — progress is only how dark the night has grown.
-import { MOTE_COUNT } from './config.js';
+import { MOTE_BASE_ANGLES, MOTE_COUNT, STAR_COUNT } from './config.js';
 import { createRandom } from './random.js';
 
 export function createState(seed) {
   const rng = createRandom(seed);
   // The lights rest at seeded angles around the ring, spread apart so each
   // turn is a short, unhurried walk.
-  const bases = [100, 215, 330];
   const motes = [];
   for (let i = 0; i < MOTE_COUNT; i += 1) {
     const jitter = rng.range(-18, 18);
-    motes.push({ angleDeg: bases[i] + jitter, settled: false, order: i });
+    motes.push({ angleDeg: MOTE_BASE_ANGLES[i] + jitter, settled: false, settledAtSec: null, order: i });
   }
-  // Eighty soft stars, fixed by the same seed.
+  // Soft stars, fixed by the same seed.
   const stars = [];
-  for (let i = 0; i < 80; i += 1) {
+  for (let i = 0; i < STAR_COUNT; i += 1) {
     stars.push({
       x: rng.next(),
       y: rng.next() * 0.85,
@@ -55,6 +54,11 @@ export function nextMote(state) {
     if (!mote.settled) return mote;
   }
   return null;
+}
+
+/** True once every light has come home and the breathing cue may begin. */
+export function lightsHome(state) {
+  return state.settledCount >= MOTE_COUNT;
 }
 
 export function resetState(state) {

@@ -15,7 +15,9 @@ node serve.ts
 # open http://localhost:8080
 ```
 
-Drag the ring in a circle with the mouse, or use the arrow keys. A faint dotted arc shows the way home; the cradle glows as a light draws near, and the ring slows to a crawl so the moment is easy to catch. Bring each glowing light to the cradle at the top; the night deepens and the sound quiets with every light that comes home. After the third light, breathe in and out with the circle — three slow breaths, counted by three small dots — and good night.
+Drag the ring in a circle with the mouse, or use the arrow keys. A faint dotted arc shows the way home; the cradle glows as a light draws near, and the ring slows to a crawl so the moment is easy to catch. Each light that comes home shimmers softly and the night deepens a little more, the pad underneath breathing almost imperceptibly as it quiets. Bring all three home, then breathe in and out with the circle — three slow breaths, counted by three small dots and traced by a faint ring — and good night.
+
+The night respects reduced motion: with `prefers-reduced-motion` on, the stars stop twinkling and the next light stops pulsing, so the scene rests still.
 
 ## Hand it in
 
@@ -23,7 +25,7 @@ Drag the ring in a circle with the mouse, or use the arrow keys. A faint dotted 
 mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 ```
 
-`main.ts` copies `game/` and `screenshots/` to the output directory and writes `dossier.json` with the vendored make.fun library.
+`main.ts` copies `game/` and `screenshots/` to the output directory and writes `dossier.json` with the vendored make.fun library. The four screenshots show the session as it goes: the title over a dusk sky, the night deepened with two lights home, the breathing cue, and good night.
 
 ---
 

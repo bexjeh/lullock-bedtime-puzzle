@@ -3,7 +3,9 @@
 // about the ring's centre is what turns it, so a circular drag feels like
 // turning a dial. Dragging only sets where the ring is heading — the ring
 // itself always turns at its own gentle pace, so no input can ever rush
-// the session.
+// the session. A drag that ends mid-frame leaves no stale turn behind:
+// its leftover degrees are drained on release, so the next drag starts
+// exactly where the hand is.
 export const ACTION_CONFIRM = 1;
 export const ACTION_BEGIN = 2;
 
@@ -50,11 +52,16 @@ export function createInput(canvas) {
   });
   function endDrag() {
     dragging = false;
+    dragDeltaDeg = 0;
   }
   canvas.addEventListener('pointerup', endDrag);
   canvas.addEventListener('pointercancel', endDrag);
   canvas.addEventListener('click', () => {
     actions |= ACTION_BEGIN;
+  });
+  // A long press must never open a menu over the ring.
+  canvas.addEventListener('contextmenu', (event) => {
+    event.preventDefault();
   });
 
   window.addEventListener('keydown', (event) => {
@@ -72,6 +79,12 @@ export function createInput(canvas) {
   window.addEventListener('keyup', (event) => {
     if ((event.key === 'ArrowLeft' || event.key === 'a' || event.key === 'A') && keysHeld === -1) keysHeld = 0;
     if ((event.key === 'ArrowRight' || event.key === 'd' || event.key === 'D') && keysHeld === 1) keysHeld = 0;
+  });
+  // Losing the window must not leave a key held down forever.
+  window.addEventListener('blur', () => {
+    keysHeld = 0;
+    dragging = false;
+    dragDeltaDeg = 0;
   });
 
   return {

@@ -14,7 +14,9 @@ html, body {
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
   cursor: grab;
+  outline: none;
 }
 #game:active { cursor: grabbing; }
 /* Read aloud, never shown: the status line screen readers announce. */

@@ -32,6 +32,9 @@ export const CRADLE_ANGLE_DEG = -90;
 /** How quickly the ring's velocity follows a new command, in seconds. */
 const EASE_SECONDS = 0.25;
 
+/** How long a light that just came home keeps its soft shimmer, in seconds. */
+const SETTLE_SHIMMER_SECONDS = 2.5;
+
 /**
  * The cradle's pull, as a top speed: outside the pull arc the ring may turn
  * at full pace; inside it the cap ramps smoothly down to a crawl at the
@@ -42,6 +45,17 @@ function pullSpeedCapDegPerSec(distanceDeg) {
   if (distanceDeg >= PULL_ARC_DEG) return MAX_TURN_DEG_PER_SEC;
   const t = distanceDeg / PULL_ARC_DEG; // 1 at the edge of the pull, 0 at the cradle
   return PULL_SPEED_DEG_PER_SEC + (MAX_TURN_DEG_PER_SEC - PULL_SPEED_DEG_PER_SEC) * t;
+}
+
+/**
+ * The shimmer of a light that has just come home, 1 at the settle moment
+ * fading to 0, so the eye catches each homecoming without any flash.
+ */
+export function settleGlow(state, mote) {
+  if (!mote.settled || mote.settledAtSec === null) return 0;
+  const age = state.timeSec - mote.settledAtSec;
+  if (age < 0 || age >= SETTLE_SHIMMER_SECONDS) return 0;
+  return 1 - age / SETTLE_SHIMMER_SECONDS;
 }
 
 /**
@@ -68,6 +82,7 @@ export function stepPuzzle(state, dt) {
   const distance = Math.abs(angleGapDeg(worldAngle, CRADLE_ANGLE_DEG));
   if (distance <= CAPTURE_ARC_DEG && state.turnSpeedDegPerSec <= SETTLE_STILL_DEG_PER_SEC) {
     mote.settled = true;
+    mote.settledAtSec = state.timeSec;
     state.settledCount += 1;
     state.commandedVelocityDegPerSec = 0;
     return 'settled';
