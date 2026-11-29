@@ -6,10 +6,16 @@ export const RING_SLOTS = 8;
 export const MOTE_COUNT = 3;
 // The ring's fastest turn, degrees per second: a full turn takes 24 s at least.
 export const MAX_TURN_DEG_PER_SEC = 15;
-// How close a mote must be to the cradle (degrees) to settle, and how still
+// How close a light must be to the cradle (degrees) to settle, and how still
 // the ring must be (degrees per second) when it does.
 export const CAPTURE_ARC_DEG = 10;
 export const SETTLE_STILL_DEG_PER_SEC = 2;
+// Within this many degrees of the cradle the cradle's pull is felt; inside
+// it the ring's top speed ramps smoothly down to a crawl (see puzzle.js).
+export const PULL_ARC_DEG = 25;
+export const PULL_SPEED_DEG_PER_SEC = 3;
+// Within this many degrees the cradle glows, showing the moment to let go.
+export const CRADLE_GLOW_ARC_DEG = 30;
 // Breathing cue: slow breaths in and out, three of them, then good night.
 export const BREATH_IN_SEC = 4;
 export const BREATH_HOLD_SEC = 1;

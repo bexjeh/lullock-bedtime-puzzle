@@ -15,7 +15,7 @@ node serve.ts
 # open http://localhost:8080
 ```
 
-Drag the ring with the mouse, or use the arrow keys. Bring each glowing light to the cradle at the top; the night deepens and the sound quiets with every light that comes home. After the third light, breathe in and out with the circle, three slow breaths, and good night.
+Drag the ring in a circle with the mouse, or use the arrow keys. A faint dotted arc shows the way home; the cradle glows as a light draws near, and the ring slows to a crawl so the moment is easy to catch. Bring each glowing light to the cradle at the top; the night deepens and the sound quiets with every light that comes home. After the third light, breathe in and out with the circle — three slow breaths, counted by three small dots — and good night.
 
 ## Hand it in
 

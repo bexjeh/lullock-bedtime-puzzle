@@ -1,9 +1,9 @@
 // The painting: a dusk sky, a warm moon, one slow ring of light. The scene
 // deepens as lights settle, but the moon and the lights themselves stay
 // luminous, so the page is always readable in the dark.
-import { CRADLE, MOON, MOTE_COLORS, RING_SLOTS, SKY_END, SKY_START } from './config.js';
+import { CRADLE, CRADLE_GLOW_ARC_DEG, MOON, MOTE_COLORS, RING_SLOTS, SKY_END, SKY_START } from './config.js';
 import { dimProgress } from './state.js';
-import { breathFullness, breathWords } from './breath.js';
+import { breathFullness, breathWords, breathsDone } from './breath.js';
 import { CRADLE_ANGLE_DEG, distanceToCradleDeg, moteWorldAngleDeg } from './puzzle.js';
 
 export const SCREEN_TITLE = 'title';
@@ -93,11 +93,32 @@ export function createRenderer(canvas) {
       ctx.arc(x, y, 3, 0, Math.PI * 2);
       ctx.fill();
     }
+    // A faint dotted arc from the next light toward the cradle, so the way
+    // home is always visible at a glance — it fades out as the light draws
+    // near, leaving the settle moment uncluttered.
+    const nextIndex = state.motes.findIndex((m) => !m.settled);
+    if (nextIndex !== -1 && screen === SCREEN_PLAY) {
+      const next = state.motes[nextIndex];
+      const from = moteWorldAngleDeg(state, next);
+      let gap = CRADLE_ANGLE_DEG - from;
+      gap = ((gap + 540) % 360) - 180; // shortest signed way, in (-180, 180]
+      const distance = Math.abs(gap);
+      if (distance > 15) {
+        const step = gap > 0 ? 7 : -7;
+        ctx.fillStyle = `rgba(232, 201, 126, ${0.35 * Math.min(1, distance / 60)})`;
+        for (let d = step; Math.abs(d) < distance - 4; d += step) {
+          const a = degToRad(from + d);
+          ctx.beginPath();
+          ctx.arc(cx + Math.cos(a) * radius, cy + Math.sin(a) * radius, 2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
     // The cradle at the top: a small cup that catches the lights. It glows
     // warmer as the next light draws near, so the moment to let go is visible.
     const cradleX = cx + Math.cos(degToRad(CRADLE_ANGLE_DEG)) * radius;
     const cradleY = cy + Math.sin(degToRad(CRADLE_ANGLE_DEG)) * radius;
-    const nearness = Math.max(0, 1 - distanceToCradleDeg(state) / 30);
+    const nearness = Math.max(0, 1 - distanceToCradleDeg(state) / CRADLE_GLOW_ARC_DEG);
     if (nearness > 0 && screen === SCREEN_PLAY) {
       const halo = ctx.createRadialGradient(cradleX, cradleY, 4, cradleX, cradleY, 42);
       halo.addColorStop(0, `rgba(232, 201, 126, ${0.45 * nearness})`);
@@ -169,6 +190,26 @@ export function createRenderer(canvas) {
     ctx.globalAlpha = 1;
   }
 
+  function drawBreathDots(state, w, h) {
+    const done = breathsDone(state.breath);
+    for (let i = 0; i < 3; i += 1) {
+      const x = w / 2 + (i - 1) * 24;
+      const y = h * 0.46 + Math.min(w, h) * 0.21;
+      if (i < done) {
+        ctx.fillStyle = 'rgba(207, 227, 255, 0.85)';
+        ctx.beginPath();
+        ctx.arc(x, y, 4, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.strokeStyle = 'rgba(207, 227, 255, 0.45)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(x, y, 4, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+  }
+
   function draw(state, screen) {
     const { w, h } = resize();
     const dim = dimProgress(state);
@@ -198,6 +239,7 @@ export function createRenderer(canvas) {
         ctx.arc(w / 2, h * 0.46, r, 0, Math.PI * 2);
         ctx.stroke();
         drawText(breathWords(state.breath), w / 2, h * 0.46, 26, 0.92, true);
+        drawBreathDots(state, w, h);
         drawHint('slow breaths, in and out', w / 2, h * 0.78, 0.6);
       } else {
         drawText('Good night.', w / 2, h * 0.44, 34, 0.95, true);

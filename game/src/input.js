@@ -1,32 +1,52 @@
 // Input: drag the ring with the mouse, or nudge it with the arrow keys.
-// Dragging only sets where the ring is heading — the ring itself always
-// turns at its own gentle pace, so no input can ever rush the session.
+// Dragging follows the hand around the ring itself: the pointer's angle
+// about the ring's centre is what turns it, so a circular drag feels like
+// turning a dial. Dragging only sets where the ring is heading — the ring
+// itself always turns at its own gentle pace, so no input can ever rush
+// the session.
 export const ACTION_CONFIRM = 1;
 export const ACTION_BEGIN = 2;
+
+/** Smallest signed gap between two angles, in degrees, in (-180, 180]. */
+function angleGapDeg(fromDeg, toDeg) {
+  let gap = (toDeg - fromDeg) % 360;
+  if (gap > 180) gap -= 360;
+  if (gap <= -180) gap += 360;
+  return gap;
+}
+
+// Too close to the centre, the pointer's angle jumps around: ignore drags there.
+const CENTRE_DEAD_RADIUS_PX = 40;
 
 export function createInput(canvas) {
   let actions = 0;
   let dragging = false;
-  let lastX = 0;
+  let lastAngleDeg = 0;
   let keysHeld = 0; // -1 left, +1 right, while a key is held
   let dragDeltaDeg = 0;
 
-  function canvasCentre() {
+  function pointerAngleDeg(event) {
     const rect = canvas.getBoundingClientRect();
-    return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, w: rect.width };
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height * 0.56;
+    const dx = event.clientX - cx;
+    const dy = event.clientY - cy;
+    if (Math.hypot(dx, dy) < CENTRE_DEAD_RADIUS_PX) return null;
+    return (Math.atan2(dy, dx) * 180) / Math.PI;
   }
 
   canvas.addEventListener('pointerdown', (event) => {
     dragging = true;
-    lastX = event.clientX;
+    const angle = pointerAngleDeg(event);
+    lastAngleDeg = angle === null ? 0 : angle;
     canvas.setPointerCapture(event.pointerId);
   });
   canvas.addEventListener('pointermove', (event) => {
     if (!dragging) return;
-    const centre = canvasCentre();
-    // A sideways drag turns the ring: a full width of drag is one half-turn.
-    dragDeltaDeg += ((event.clientX - lastX) / Math.max(1, centre.w)) * 180;
-    lastX = event.clientX;
+    const angle = pointerAngleDeg(event);
+    if (angle === null) return;
+    dragDeltaDeg += angleGapDeg(lastAngleDeg, angle);
+    lastAngleDeg = angle;
   });
   function endDrag() {
     dragging = false;

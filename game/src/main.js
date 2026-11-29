@@ -148,9 +148,15 @@ function runGame() {
     renderer.draw(state, screen);
   }
 
-  // Leaving the tab rests the session rather than letting it run unseen.
+  // Leaving the tab rests the session rather than letting it run unseen,
+  // and the sound rests with it until the tab comes back.
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) accumulator = 0;
+    if (document.hidden) {
+      accumulator = 0;
+      audio.rest();
+    } else {
+      audio.wake();
+    }
   });
 
   announce('Lullock. A slow puzzle for falling asleep. Press space or click to begin.');

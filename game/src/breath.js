@@ -1,6 +1,6 @@
 // The closing breathing cue: slow breaths in and out, three of them.
 // Inhale 4 s, a short hold, exhale 6 s. No numbers are ever shown — the
-// circle itself is the pace.
+// circle itself is the pace, and three small dots count the breaths.
 import {
   BREATH_CYCLES,
   BREATH_HOLD_SEC,
@@ -39,6 +39,11 @@ export function breathFullness(breath) {
   if (breath.part === 'hold') return 1;
   if (breath.part === 'out') return Math.max(0, 1 - breath.t / BREATH_OUT_SEC);
   return 0;
+}
+
+/** How many breaths are finished, for the progress dots under the circle. */
+export function breathsDone(breath) {
+  return breath.done ? BREATH_CYCLES : breath.cycle;
 }
 
 /** The words shown with the circle, in plain language. */

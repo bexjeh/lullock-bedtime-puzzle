@@ -129,6 +129,9 @@ async function main() {
       }
       throw new Error(`timeout waiting for ${label}`);
     };
+    const mouse = async (type, x, y) => {
+      await s.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
+    };
 
     if (mode === 'shots') {
       for (let i = 0; i < shots.length; i += 1) {
@@ -152,10 +155,24 @@ async function main() {
       await sleep(1500);
       console.log('screen at load:', await evalJs('window.__lullock.screen()'));
       // Click the canvas to begin.
-      await s.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: 640, y: 400, button: 'left', clickCount: 1 });
-      await s.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: 640, y: 400, button: 'left', clickCount: 1 });
+      await mouse('mousePressed', 640, 400);
+      await mouse('mouseReleased', 640, 400);
       await sleep(1000);
       console.log('screen after click:', await evalJs('window.__lullock.screen()'));
+      // Drag smoke test: sweep the pointer in an arc around the ring centre
+      // (640, 448) and check the ring actually follows the hand.
+      const angleBefore = await evalJs('window.__lullock.state.angleDeg');
+      await mouse('mousePressed', 640, 248);
+      for (const [x, y] of [[740, 276], [810, 348], [840, 448], [810, 548], [740, 620], [640, 648]]) {
+        await s.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, button: 'left', clickCount: 1 });
+        await sleep(150);
+      }
+      await mouse('mouseReleased', 640, 648);
+      await sleep(2500);
+      const angleAfter = await evalJs('window.__lullock.state.angleDeg');
+      const turned = ((angleAfter - angleBefore + 540) % 360) - 180;
+      console.log(`drag test: ring turned ${turned.toFixed(1)} degrees (before ${angleBefore.toFixed(1)}, after ${angleAfter.toFixed(1)})`);
+      if (Math.abs(turned) < 1) throw new Error('drag did not turn the ring');
       // Settle all three lights the way a player would: hold the arrow key
       // that turns the ring the short way round, and let go when the next
       // light draws near the cradle, so the ring eases to a stop and it settles.

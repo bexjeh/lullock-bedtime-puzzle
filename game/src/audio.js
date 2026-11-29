@@ -36,18 +36,27 @@ export function createAudio() {
       const filter = audio.ctx.createBiquadFilter();
       filter.type = 'lowpass';
       filter.frequency.value = 420;
+      // A warm low chord: root, fifth, and the octave above the root, soft.
       const oscA = audio.ctx.createOscillator();
       oscA.type = 'sine';
       oscA.frequency.value = 110;
       const oscB = audio.ctx.createOscillator();
       oscB.type = 'sine';
       oscB.frequency.value = 164.81;
+      const oscC = audio.ctx.createOscillator();
+      oscC.type = 'sine';
+      oscC.frequency.value = 220;
+      const gainC = audio.ctx.createGain();
+      gainC.gain.value = 0.4;
       oscA.connect(filter);
       oscB.connect(filter);
+      oscC.connect(gainC);
+      gainC.connect(filter);
       filter.connect(padGain);
       padGain.connect(audio.master);
       oscA.start();
       oscB.start();
+      oscC.start();
       audio.padNodes = { padGain };
       fadeTo(0.5);
     } catch {
@@ -66,18 +75,22 @@ export function createAudio() {
     }
   }
 
-  /** A soft chime, one note per light, a little lower as the night deepens. */
+  /**
+   * A soft chime, one note per light. Each later light rings a little lower
+   * and a little quieter, so the sound itself winds down with the night.
+   */
   function chime(lightIndex) {
     if (!ensure()) return;
     try {
       const freq = [523.25, 466.16, 392.0][lightIndex % 3];
+      const peak = [0.22, 0.19, 0.15][lightIndex % 3];
       const osc = audio.ctx.createOscillator();
       osc.type = 'sine';
       osc.frequency.value = freq;
       const gain = audio.ctx.createGain();
       const now = audio.ctx.currentTime;
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(0.22, now + 0.03);
+      gain.gain.exponentialRampToValueAtTime(peak, now + 0.03);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.8);
       osc.connect(gain);
       gain.connect(audio.master);
@@ -110,5 +123,25 @@ export function createAudio() {
     }
   }
 
-  return { begin, fadeTo, chime, breathSwell };
+  /** Rest the sound while the tab is hidden; the session waits unheard. */
+  function rest() {
+    if (!audio.ctx) return;
+    try {
+      if (audio.ctx.state === 'running') void audio.ctx.suspend();
+    } catch {
+      // Ignore: the pad simply keeps playing softly.
+    }
+  }
+
+  /** Wake the sound when the tab returns. */
+  function wake() {
+    if (!audio.ctx) return;
+    try {
+      if (audio.ctx.state === 'suspended') void audio.ctx.resume();
+    } catch {
+      // Ignore: the session continues, quietly for now.
+    }
+  }
+
+  return { begin, fadeTo, chime, breathSwell, rest, wake };
 }

@@ -5,7 +5,7 @@
 // looks like and the same seed always gives the same frame.
 import { MAX_TURN_DEG_PER_SEC, STEP } from './config.js';
 import { createBreath, stepBreath } from './breath.js';
-import { CRADLE_ANGLE_DEG, angleGapDeg, stepPuzzle } from './puzzle.js';
+import { CRADLE_ANGLE_DEG, angleGapDeg, distanceToCradleDeg, stepPuzzle } from './puzzle.js';
 import { SCREEN_BREATH, SCREEN_PLAY, SCREEN_TITLE } from './render.js';
 import { nextMote, resetState } from './state.js';
 
@@ -64,7 +64,7 @@ export function stageShot(name, state) {
     state.timeSec += STEP;
     const mote = nextMote(state);
     if (!mote) break;
-    if (Math.abs(angleGapDeg(mote.angleDeg + state.angleDeg, CRADLE_ANGLE_DEG)) <= 30) break;
+    if (distanceToCradleDeg(state) <= 30) break;
     steerTowardLight(state, STEP);
   }
   return { screen: SCREEN_PLAY };

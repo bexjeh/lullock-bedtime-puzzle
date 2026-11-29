@@ -7,6 +7,8 @@
 import {
   CAPTURE_ARC_DEG,
   MAX_TURN_DEG_PER_SEC,
+  PULL_ARC_DEG,
+  PULL_SPEED_DEG_PER_SEC,
   SETTLE_STILL_DEG_PER_SEC,
 } from './config.js';
 import { nextMote } from './state.js';
@@ -29,10 +31,18 @@ export const CRADLE_ANGLE_DEG = -90;
 
 /** How quickly the ring's velocity follows a new command, in seconds. */
 const EASE_SECONDS = 0.25;
-/** Within this many degrees of the cradle, the ring is pulled slow. */
-const PULL_ARC_DEG = 25;
-/** The pulled speed, degrees per second. */
-const PULL_SPEED_DEG_PER_SEC = 3;
+
+/**
+ * The cradle's pull, as a top speed: outside the pull arc the ring may turn
+ * at full pace; inside it the cap ramps smoothly down to a crawl at the
+ * cradle itself, so the slowdown is gradual and there is no sudden step
+ * in speed as a light draws near.
+ */
+function pullSpeedCapDegPerSec(distanceDeg) {
+  if (distanceDeg >= PULL_ARC_DEG) return MAX_TURN_DEG_PER_SEC;
+  const t = distanceDeg / PULL_ARC_DEG; // 1 at the edge of the pull, 0 at the cradle
+  return PULL_SPEED_DEG_PER_SEC + (MAX_TURN_DEG_PER_SEC - PULL_SPEED_DEG_PER_SEC) * t;
+}
 
 /**
  * Advance the ring one fixed step toward its commanded velocity.
@@ -47,7 +57,7 @@ export function stepPuzzle(state, dt) {
   const mote = nextMote(state);
   if (mote) {
     const distance = Math.abs(angleGapDeg(moteWorldAngleDeg(state, mote), CRADLE_ANGLE_DEG));
-    if (distance <= PULL_ARC_DEG) speedCap = Math.min(speedCap, PULL_SPEED_DEG_PER_SEC);
+    speedCap = Math.min(speedCap, pullSpeedCapDegPerSec(distance));
   }
   const v = Math.max(-speedCap, Math.min(speedCap, state.velocityDegPerSec));
   state.angleDeg = (state.angleDeg + v * dt + 360) % 360;
