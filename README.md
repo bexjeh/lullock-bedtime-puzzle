@@ -15,7 +15,7 @@ node serve.ts
 # open http://localhost:8080
 ```
 
-Drag the ring in a circle with the mouse, or use the arrow keys. A faint dotted arc shows the way home; the cradle glows as a light draws near, and the ring slows to a crawl so the moment is easy to catch. Each light that comes home shimmers softly and the night deepens a little more, the pad underneath breathing almost imperceptibly as it quiets. Bring all three home, then breathe in and out with the circle — three slow breaths, counted by three small dots and traced by a faint ring — and good night.
+Drag the ring in a circle with the mouse, or use the arrow keys. A faint dotted arc shows the way home; the cradle glows as a light draws near, and the ring slows to a crawl so the moment is easy to catch. Each light that comes home shimmers softly and the night deepens a little more: the dusk's warm horizon fades, the little house on the far ridge dims its window, and the moon waxes from a thin crescent toward full. The pad underneath breathing almost imperceptibly as it quiets. Bring all three home, then breathe in and out with the circle — three slow breaths, counted by three small dots and traced by a faint ring — and good night, over the ring at rest with its lights home.
 
 The night respects reduced motion: with `prefers-reduced-motion` on, the stars stop twinkling and the next light stops pulsing, so the scene rests still.
 

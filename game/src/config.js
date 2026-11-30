@@ -25,9 +25,28 @@ export const BREATH_IN_SEC = 4;
 export const BREATH_HOLD_SEC = 1;
 export const BREATH_OUT_SEC = 6;
 export const BREATH_CYCLES = 3;
-// The sky deepens from dusk indigo to near-black night as lights settle.
-export const SKY_START = [43, 48, 88];
-export const SKY_END = [9, 11, 25];
+// The sky deepens from a bright dusk indigo to near-black night as lights
+// settle. The start is deliberately bright and warm — the opening frame
+// must read as evening, not midnight — so the dimming arc is visible
+// across the session, from the first screenshot to the last.
+export const SKY_START = [62, 70, 128];
+export const SKY_END = [8, 10, 24];
+// The warm band of the last light, low on the horizon at dusk, fading out
+// as the night deepens. It is what makes the opening frame glow.
+export const HORIZON_GLOW = [244, 186, 132];
+// The ring's geometry: a bold ring the eye finds at a glance, even shrunk
+// small on a contact sheet. Its centre sits a little above the middle so
+// the horizon below it has room to breathe.
+export const RING_RADIUS_FRAC = 0.32;
+export const RING_CENTRE_Y_FRAC = 0.55;
+export const RING_TRACK_WIDTH = 3;
+export const MOTE_RADIUS = 11;
+export const MOTE_SETTLED_RADIUS = 8;
+export const MOTE_GLOW_RADIUS = 36;
+// The moon, high on the left: it waxes as the lights come home, a thin
+// crescent at dusk and nearly full by good night, so the moon itself tells
+// the session's progress.
+export const MOON_RADIUS_FRAC = 0.062;
 export const MOON = '#f2d8a0';
 export const CRADLE = '#e8c97e';
 export const MOTE_COLORS = ['#ffd9a8', '#cfe3ff', '#ffd6e8'];

@@ -88,7 +88,9 @@ if (!existsSync(join(here, 'game', 'index.html'))) {
   }
 
   try {
-    writeFileSync(join(out, 'dossier.json'), buildDossier(out, caps));
+    const dossier = buildDossier(out, caps);
+    writeFileSync(join(out, 'dossier.json'), dossier);
+    console.log(`main.ts: wrote ${join(out, 'dossier.json')} (${dossier.length} bytes)`);
   } catch (err) {
     if (!(err instanceof DossierError)) throw err;
     const found = localRefusals();
