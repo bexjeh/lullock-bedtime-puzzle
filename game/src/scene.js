@@ -84,9 +84,10 @@ export function paintMoon(ctx, w, h, dim) {
   ctx.fill();
   // The shadow bite slides off the moon as the night deepens: a thin
   // crescent at dusk, a waxing gibbous mid-session, and a full moon by
-  // good night, when the bite has slid clear off the disc.
-  const biteOffset = 0.45 + dim * 0.95;
-  if (biteOffset < 1.7) {
+  // good night, when the bite has slid clear off the disc (drawn only
+  // while it still overlaps the moon at all).
+  const biteOffset = 0.45 + dim * 1.45;
+  if (biteOffset < 1.8) {
     ctx.fillStyle = skyColor(dim);
     ctx.beginPath();
     ctx.arc(mx + r * biteOffset, my - r * 0.2 * biteOffset, r * 0.85, 0, Math.PI * 2);
